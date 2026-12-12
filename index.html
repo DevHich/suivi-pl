@@ -326,9 +326,9 @@ function viewRegl(){
   <p class="hint" style="margin-top:10px">Conso utilisée : <b>${nf(D.conso,1)} L/100</b> (${D.consoReelle?'réelle':'estimée'}) · prix HT utilisé : <b>${nf(D.prixHT,3)} €/L</b> (${D.prixReel?'réel':'estimé'}) · frais fixes : ${eur(D.fixes,0)}/mois.</p></section>
   <section class="card"><h2>Mes paramètres</h2>${inputs}</section>
   <section class="card"><h2>Sauvegarde</h2>
-    <p class="hint">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps.</p>
+    <p class="hint">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps : le bouton ouvre le menu de partage, choisis « Drive » pour l’enregistrer dans ton Google Drive.</p>
     <div class="btns">
-      <button class="btn sec" data-act="expJson">Sauvegarder (fichier JSON)</button>
+      <button class="btn sec" data-act="expJson">Sauvegarder (Drive, mail…)</button>
       <button class="btn sec" data-act="impJson">Restaurer une sauvegarde</button>
       <button class="btn sec" data-act="expDays">Exporter les journées (CSV)</button>
       <button class="btn sec" data-act="expFuel">Exporter les pleins (CSV)</button>
@@ -361,7 +361,17 @@ const ACT = {
   prev(){ recapCur = recapMode==='mois' ? addMonths(recapCur,-1) : addDays(recapCur,-7); render(); },
   next(){ recapCur = recapMode==='mois' ? addMonths(recapCur,1) : addDays(recapCur,7); render(); },
   goPeriod(el){ recapCur = el.dataset.from; render(); window.scrollTo(0,0); },
-  expJson(){ download('suivi-pl-sauvegarde-'+today()+'.json', JSON.stringify(S,null,1), 'application/json'); },
+  async expJson(){
+    const name = 'suivi-pl-sauvegarde-'+today()+'.json', text = JSON.stringify(S,null,1);
+    try{
+      const f = new File([text], name, {type:'application/json'});
+      if (navigator.canShare && navigator.canShare({files:[f]})){
+        await navigator.share({files:[f], title:'Sauvegarde Suivi PL'});
+        return;
+      }
+    }catch(e){ if (e && e.name==='AbortError') return; }
+    download(name, text, 'application/json');
+  },
   impJson(){ $('#file').click(); },
   expDays(){
     const r = [['Date','Km début','Km fin','Km du jour','Livraisons','Ramasses','Colis','CA HT','Note']];
