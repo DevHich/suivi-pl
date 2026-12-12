@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Suivi PL</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Suivi PL">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--tx:#14181f;--mu:#5b6573;--ac:#0f766e;--acx:#fff;--bd:#dfe3e8;--soft:#eef2f3;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1216;--card:#171c22;--tx:#eef1f4;--mu:#9aa5b1;--ac:#2dd4bf;--acx:#06201d;--bd:#28303a;--soft:#1e252d;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--ac);color:var(--acx);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:700;font-size:18px}
+main{padding:12px 16px calc(92px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0 8px;font:600 12px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px;line-height:1}
+nav button.on{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:13px;color:var(--mu);margin:0 0 10px;font-weight:600}
+input,select{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;font-size:17px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;min-height:48px}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font:700 17px system-ui,sans-serif;min-height:50px}
+.btn.sec{background:var(--soft);color:var(--tx);font-weight:600;font-size:15px;min-height:44px}
+.btn.del{background:none;color:var(--bad);font-weight:600;font-size:15px}
+.btns{display:grid;gap:8px;margin-top:6px}
+.hint{font-size:13px;color:var(--mu);margin:2px 0 10px}
+.live{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;min-height:20px}
+.chk{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--tx);margin:4px 0 12px}
+.chk input{width:24px;height:24px;min-height:0;margin:0}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--bd)}
+.list li:first-child{border-top:0}
+.list .l{min-width:0}.list .t{font-weight:600}.list .s{font-size:13px;color:var(--mu)}
+.list .v{text-align:right;white-space:nowrap}
+.tap{cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--soft);border-radius:12px;padding:10px 12px}
+.k b{display:block;font-size:20px}.k small{color:var(--mu);font-size:12px}
+.k.big{grid-column:1/-1;background:var(--ac);color:var(--acx)}.k.big small{color:inherit;opacity:.85}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav .lab{flex:1;text-align:center;font-weight:700}
+.nav button{border:0;background:var(--soft);color:var(--tx);width:48px;height:48px;border-radius:12px;font-size:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:10px;border-radius:9px;font:600 15px system-ui,sans-serif;color:var(--mu)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px #0002}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%}
+#toast.on{opacity:.95}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;text-align:right;border-top:1px solid var(--bd)}
+th{color:var(--mu);font-size:12px;border-top:0}
+td:first-child,th:first-child{text-align:left}
+tr.tap:active{background:var(--soft)}
+</style>
+</head>
+<body>
+<header id="hd">Suivi PL</header>
+<main id="main"></main>
+<nav>
+  <button data-t="jour"><span>📅</span>Journée</button>
+  <button data-t="carb"><span>⛽</span>Carburant</button>
+  <button data-t="recap"><span>📊</span>Récap</button>
+  <button data-t="regl"><span>⚙️</span>Réglages</button>
+</nav>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ---------- Données ---------- */
+const KEY = 'suiviPL.v1';
+const DEF = {conso:15, prixTTC:1.7, tva:20, ca:370, joursSem:5, kmJour:200, assurance:250, compta:150, autres:0, entretienKm:0.1};
+let S = load();
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.days)) return {settings:{...DEF, ...s.settings}, days:s.days, fuels:s.fuels || []};
+  }catch(e){}
+  return {settings:{...DEF}, days:[], fuels:[]};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Sauvegarde impossible sur ce navigateur'); }
+}
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const nf = (n,d=0) => new Intl.NumberFormat('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const eur = (n,d=2) => n==null||!isFinite(n) ? '–' : nf(n,d)+' €';
+const val = (n,d=0,u='') => n==null||!isFinite(n) ? '–' : nf(n,d)+u;
+const pct = n => n==null||!isFinite(n) ? '–' : nf(n*100,1)+' %';
+const num = v => { const x = parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.')); return isFinite(x) ? x : null; };
+const int = v => { const x = num(v); return x==null ? null : Math.round(x); };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const today = () => iso(new Date());
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const mondayOf = s => addDays(s, -((parse(s).getDay()+6)%7));
+const monthStart = s => s.slice(0,7)+'-01';
+const addMonths = (s,n) => { const d = parse(monthStart(s)); d.setMonth(d.getMonth()+n); return iso(d); };
+const fmtDay = s => parse(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const fmtMonth = s => parse(s).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+const sum = (a,k) => a.reduce((t,x)=>t+(x[k]||0),0);
+let toastT;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* ---------- Calculs ---------- */
+const dayKm = d => (d.kmDebut!=null && d.kmFin!=null) ? d.kmFin - d.kmDebut : null;
+
+function fuelInfo(){
+  const f = S.fuels.filter(x=>x.km!=null).sort((a,b)=>a.km-b.km || (a.date<b.date?-1:1));
+  const info = {}; let prev = null, L = 0, K = 0;
+  for (const x of f){
+    const delta = prev ? x.km - prev.km : null;
+    let conso = null;
+    if (prev && prev.full && x.full && delta>0 && x.litres>0) conso = x.litres/delta*100;
+    info[x.id] = {delta, conso};
+    if (conso!=null){ L += x.litres; K += delta; }
+    prev = x;
+  }
+  return {info, real: K>0 ? L/K*100 : null};
+}
+function derived(){
+  const s = S.settings, t = s.tva/100, fi = fuelInfo();
+  const litres = sum(S.fuels,'litres'), ttc = sum(S.fuels,'ttc');
+  const prixHT = litres>0 ? ttc/(1+t)/litres : s.prixTTC/(1+t);
+  const conso = fi.real!=null ? fi.real : s.conso;
+  const joursMois = s.joursSem*52/12, fixes = s.assurance+s.compta+s.autres;
+  return {fi, conso, consoReelle: fi.real!=null, prixHT, prixReel: litres>0, joursMois, fixes, fixJour: fixes/joursMois};
+}
+function agg(from, to, monthly){
+  const s = S.settings, D = derived();
+  const days = S.days.filter(d=>d.date>=from && d.date<to);
+  const fu = S.fuels.filter(f=>f.date>=from && f.date<to);
+  let km=0, work=0, li=0, ra=0, ca=0;
+  for (const d of days){ const k=dayKm(d); if (k>0){km+=k; work++;} li+=d.livraisons||0; ra+=d.ramasses||0; ca+=d.ca||0; }
+  const litres = sum(fu,'litres'), ttc = sum(fu,'ttc'), ht = ttc/(1+s.tva/100), tvaFuel = ttc-ht;
+  const tvaColl = ca*s.tva/100;
+  return {days:days.length, work, km, li, ra, ca, litres, ht, tvaFuel, tvaColl, tvaDue: tvaColl-tvaFuel,
+    conso: (km>0&&litres>0) ? litres/km*100 : null,
+    pct: (ca>0&&ht>0) ? ht/ca : null,
+    caKm: (km>0&&ca>0) ? ca/km : null,
+    reste: work>0 ? ca-ht-km*s.entretienKm-(monthly ? D.fixes : work*D.fixJour) : null};
+}
+function lastKm(date){
+  const d = S.days.filter(x=>x.date<date && x.kmFin!=null).sort((a,b)=>a.date<b.date?1:-1)[0];
+  if (d) return d.kmFin;
+  const f = S.fuels.filter(x=>x.km!=null).sort((a,b)=>b.km-a.km)[0];
+  return f ? f.km : null;
+}
+
+/* ---------- Écran : Journée ---------- */
+let tab = 'jour', jourDate = today(), editFuel = null, recapMode = 'mois', recapCur = today();
+
+function viewJour(){
+  const s = S.settings, D = derived();
+  const ex = S.days.find(d=>d.date===jourDate);
+  const kd = ex ? ex.kmDebut : lastKm(jourDate);
+  const v = x => x==null ? '' : x;
+  const rows = S.days.slice(0,30).map(d=>{
+    const k = dayKm(d), car = k!=null ? k*D.conso/100*D.prixHT : null;
+    return `<li class="tap" data-act="editDay" data-date="${d.date}"><div class="l"><div class="t">${fmtDay(d.date)}</div>
+      <div class="s">${k!=null ? nf(k)+' km' : 'en cours'} · ${(d.livraisons||0)} livr. · ${(d.ramasses||0)} ram.</div></div>
+      <div class="v"><div class="t">${eur(d.ca,0)}</div><div class="s">${car!=null&&d.ca>0 ? 'carb. '+pct(car/d.ca) : ''}</div></div></li>`;
+  }).join('');
+  return `<section class="card"><h2>${ex ? 'Modifier la journée' : 'Ma journée'}</h2>
+    <label>Date<input type="date" id="d_date" value="${jourDate}"></label>
+    <div class="r2">
+      <label>Km début (matin)<input id="d_kd" inputmode="numeric" value="${v(kd)}" placeholder="ex. 152340"></label>
+      <label>Km fin (soir)<input id="d_kf" inputmode="numeric" value="${v(ex&&ex.kmFin)}" placeholder="ex. 152540"></label>
+    </div>
+    <div class="r2">
+      <label>Clients livrés<input id="d_li" inputmode="numeric" value="${v(ex&&ex.livraisons)}" placeholder="0"></label>
+      <label>Ramasses<input id="d_ra" inputmode="numeric" value="${v(ex&&ex.ramasses)}" placeholder="0"></label>
+    </div>
+    <div class="r2">
+      <label>CA HT (€)<input id="d_ca" inputmode="decimal" value="${ex ? v(ex.ca) : s.ca}"></label>
+      <label>Colis (option)<input id="d_co" inputmode="numeric" value="${v(ex&&ex.colis)}" placeholder="–"></label>
+    </div>
+    <label>Note (option)<input id="d_note" value="${esc(ex ? ex.note : '')}" placeholder="chantier, incident…"></label>
+    <div class="live" id="d_live"></div>
+    <div class="btns"><button class="btn" data-act="saveDay">Enregistrer</button>
+    ${ex ? '<button class="btn del" data-act="delDay">Supprimer cette journée</button>' : ''}</div>
+    <p class="hint">Le matin : saisis le km début et enregistre. Le soir : km fin, livraisons, ramasses, puis enregistre à nouveau.</p>
+  </section>
+  <section class="card"><h2>Derniers jours</h2>${rows ? '<ul class="list">'+rows+'</ul>' : '<p class="hint">Aucune journée pour l’instant.</p>'}</section>`;
+}
+function dayLive(){
+  const D = derived(), s = S.settings;
+  const kd = num($('#d_kd').value), kf = num($('#d_kf').value), ca = num($('#d_ca').value);
+  const el = $('#d_live'); if (!el) return;
+  if (kd==null || kf==null){ el.textContent = 'Km du jour : – (renseigne km début et km fin)'; return; }
+  const k = kf-kd;
+  if (k<0){ el.innerHTML = '<span class="neg">Km fin plus petit que km début</span>'; return; }
+  const car = k*D.conso/100*D.prixHT;
+  el.innerHTML = `<b>${nf(k)} km</b> · carburant estimé ${eur(car)}` + (ca>0 ? ` (${pct(car/ca)} du CA)` : '') + (k>0&&ca>0 ? ` · ${eur(ca/k)}/km` : '');
+}
+function saveDay(){
+  const date = $('#d_date').value; if (!date) return toast('Choisis une date');
+  const kd = num($('#d_kd').value), kf = num($('#d_kf').value);
+  if (kd!=null && kf!=null && kf<kd) return toast('Km fin plus petit que km début');
+  const rec = {date, kmDebut:kd, kmFin:kf, livraisons:int($('#d_li').value), ramasses:int($('#d_ra').value), colis:int($('#d_co').value), ca:num($('#d_ca').value), note:$('#d_note').value.trim()};
+  const i = S.days.findIndex(d=>d.date===date);
+  if (i>=0) S.days[i]=rec; else S.days.push(rec);
+  S.days.sort((a,b)=>a.date<b.date?1:-1);
+  save(); toast('Enregistré ✓'); render();
+}
+
+/* ---------- Écran : Carburant ---------- */
+function viewCarb(){
+  const ex = editFuel ? S.fuels.find(f=>f.id===editFuel) : null;
+  const fi = fuelInfo(), s = S.settings;
+  const v = x => x==null ? '' : x;
+  const dflt = ex ? ex.km : lastKm(today());
+  const list = [...S.fuels].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.km||0)-(a.km||0)).slice(0,40).map(f=>{
+    const i = fi.info[f.id]||{};
+    return `<li class="tap" data-act="editFuel" data-id="${f.id}"><div class="l"><div class="t">${fmtDay(f.date)} · ${nf(f.litres,1)} L</div>
+      <div class="s">${val(f.km,0,' km')}${f.station ? ' · '+esc(f.station) : ''}${f.full ? '' : ' · plein partiel'}</div></div>
+      <div class="v"><div class="t">${eur(f.ttc)}</div><div class="s">${f.litres>0 ? nf(f.ttc/f.litres,3)+' €/L' : ''}${i.conso!=null ? ' · '+nf(i.conso,1)+' L/100' : ''}</div></div></li>`;
+  }).join('');
+  return `<section class="card"><h2>${ex ? 'Modifier le plein' : 'Nouveau plein'}</h2>
+    <label>Date<input type="date" id="f_date" value="${ex ? ex.date : today()}"></label>
+    <label>Km au compteur<input id="f_km" inputmode="numeric" value="${v(dflt)}" placeholder="ex. 152400"></label>
+    <div class="r2">
+      <label>Litres<input id="f_l" inputmode="decimal" value="${v(ex&&ex.litres)}" placeholder="0,00"></label>
+      <label>Total TTC (€)<input id="f_t" inputmode="decimal" value="${v(ex&&ex.ttc)}" placeholder="0,00"></label>
+    </div>
+    <label>Station (option)<input id="f_st" value="${esc(ex ? ex.station : '')}" placeholder="ex. Total A7"></label>
+    <label class="chk"><input type="checkbox" id="f_full" ${!ex || ex.full ? 'checked' : ''}> Plein complet (à ras)</label>
+    <div class="live" id="f_live"></div>
+    <div class="btns"><button class="btn" data-act="saveFuel">Enregistrer</button>
+    ${ex ? '<button class="btn sec" data-act="cancelFuel">Annuler la modification</button><button class="btn del" data-act="delFuel">Supprimer ce plein</button>' : ''}</div>
+    <p class="hint">Pour une conso exacte : fais le plein à ras à chaque fois. Prends le ticket en photo pour ta compta.</p>
+  </section>
+  <section class="card"><h2>Mes pleins</h2>${list ? '<ul class="list">'+list+'</ul>' : '<p class="hint">Aucun plein pour l’instant.</p>'}</section>`;
+}
+function fuelLive(){
+  const l = num($('#f_l').value), t = num($('#f_t').value), tv = S.settings.tva/100, el = $('#f_live');
+  if (!el) return;
+  if (!(l>0) || !(t>0)){ el.textContent = 'Prix au litre : – (renseigne litres et total)'; return; }
+  const ht = t/(1+tv);
+  el.innerHTML = `<b>${nf(t/l,3)} €/L TTC</b> · HT ${eur(ht)} · TVA récupérable ${eur(t-ht)}`;
+}
+function saveFuel(){
+  const date = $('#f_date').value, km = num($('#f_km').value), l = num($('#f_l').value), t = num($('#f_t').value);
+  if (!date) return toast('Choisis une date');
+  if (!(l>0)) return toast('Indique les litres');
+  if (!(t>0)) return toast('Indique le total TTC');
+  const rec = {id: editFuel || ('f'+Date.now().toString(36)), date, km, litres:l, ttc:t, full:$('#f_full').checked, station:$('#f_st').value.trim()};
+  const i = S.fuels.findIndex(f=>f.id===rec.id);
+  if (i>=0) S.fuels[i]=rec; else S.fuels.push(rec);
+  editFuel = null; save(); toast('Plein enregistré ✓'); render();
+}
+
+/* ---------- Écran : Récap ---------- */
+function period(){
+  if (recapMode==='semaine'){
+    const from = mondayOf(recapCur), to = addDays(from,7);
+    return {from, to, label:'Semaine du '+parse(from).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' au '+parse(addDays(to,-1)).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+  }
+  const from = monthStart(recapCur);
+  return {from, to:addMonths(from,1), label:fmtMonth(from)};
+}
+function viewRecap(){
+  const monthly = recapMode==='mois', p = period(), a = agg(p.from,p.to,monthly);
+  const keys = new Set([p.from]);
+  [...S.days, ...S.fuels].forEach(x => keys.add(monthly ? monthStart(x.date) : mondayOf(x.date)));
+  const hist = [...keys].sort().reverse().slice(0,30).map(f=>{
+    const t = monthly ? addMonths(f,1) : addDays(f,7), r = agg(f,t,monthly);
+    const lab = monthly ? parse(f).toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}) : parse(f).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+    return `<tr class="tap" data-act="goPeriod" data-from="${f}"><td>${lab}</td><td>${nf(r.km)}</td><td>${eur(r.ca,0)}</td><td>${pct(r.pct)}</td><td>${eur(r.reste,0)}</td></tr>`;
+  }).join('');
+  const K = (l,v,cls='') => `<div class="k ${cls}"><small>${l}</small><b>${v}</b></div>`;
+  return `<div class="seg"><button data-act="mode" data-m="semaine" class="${monthly?'':'on'}">Semaine</button><button data-act="mode" data-m="mois" class="${monthly?'on':''}">Mois</button></div>
+  <div class="nav"><button data-act="prev">‹</button><div class="lab">${esc(p.label)}</div><button data-act="next">›</button></div>
+  <section class="card"><div class="grid">
+    ${K('Reste après frais*', eur(a.reste,0), 'big')}
+    ${K('Km', val(a.km))}${K('Jours travaillés', val(a.work))}
+    ${K('Livraisons', val(a.li))}${K('Ramasses', val(a.ra))}
+    ${K('CA HT', eur(a.ca,0))}${K('Carburant HT', eur(a.ht))}
+    ${K('Litres', val(a.litres,1))}${K('Conso (L/100 km)', val(a.conso,1))}
+    ${K('Carburant en % du CA', pct(a.pct))}${K('CA par km', eur(a.caKm))}
+  </div>
+  <p class="hint" style="margin-top:10px">*CA − carburant − entretien − frais fixes (assurance, compta…), avant cotisations sociales et ta rémunération.${monthly ? '' : ' Sur une semaine, la conso dépend du moment de tes pleins : le mois est plus fiable.'}</p></section>
+  <section class="card"><h2>TVA du ${monthly?'mois':'période'}</h2><div class="grid">
+    ${K('TVA collectée', eur(a.tvaColl))}${K('TVA récupérable carburant', eur(a.tvaFuel))}
+    ${K('TVA à reverser (estimée)', eur(a.tvaDue), 'big')}
+  </div><p class="hint" style="margin-top:10px">Hors TVA sur tes autres achats (compta, entretien, pneus…). Confirme le calcul avec ton comptable.</p></section>
+  <section class="card"><h2>Historique</h2><table><tr><th>${monthly?'Mois':'Semaine'}</th><th>Km</th><th>CA</th><th>Carb.</th><th>Reste</th></tr>${hist}</table></section>`;
+}
+
+/* ---------- Écran : Réglages ---------- */
+const FIELDS = [
+  ['conso','Conso estimée (L/100 km)','Remplacée par ta conso réelle dès que tu as des pleins complets.'],
+  ['prixTTC','Prix du gazole estimé TTC (€/L)','Remplacé par ton prix réel dès les premiers tickets.'],
+  ['tva','TVA (%)','Sert au carburant (TTC → HT) et à la TVA collectée sur ton CA.'],
+  ['ca','CA HT d’une journée (€)','Pré-rempli à chaque journée.'],
+  ['joursSem','Jours travaillés par semaine',''],
+  ['kmJour','Km estimés par jour','Pour la simulation et la valeur de départ.'],
+  ['assurance','Assurance (€/mois)',''],
+  ['compta','Compta (€/mois)',''],
+  ['autres','Autres frais fixes (€/mois)','Crédit ou leasing du camion, téléphone…'],
+  ['entretienKm','Entretien + pneus (€/km)','Estimation, à ajuster.']
+];
+function viewRegl(){
+  const s = S.settings, D = derived();
+  const carJ = s.kmJour*D.conso/100*D.prixHT, entJ = s.kmJour*s.entretienKm, cout = D.fixJour+carJ+entJ, reste = s.ca-cout;
+  const inputs = FIELDS.map(([k,l,h])=>`<label>${l}<input data-k="${k}" inputmode="decimal" value="${s[k]}"></label>${h?`<div class="hint" style="margin-top:-6px">${h}</div>`:''}`).join('');
+  return `<section class="card"><h2>Simulation d’une journée type</h2><div class="grid">
+    <div class="k big"><small>Seuil de rentabilité (coût par jour)</small><b>${eur(cout)}</b></div>
+    <div class="k"><small>Reste par jour</small><b class="${reste>=0?'pos':'neg'}">${eur(reste,0)}</b></div>
+    <div class="k"><small>Reste par mois</small><b>${eur(reste*D.joursMois,0)}</b></div>
+    <div class="k"><small>Carburant HT / jour</small><b>${eur(carJ)}</b></div>
+    <div class="k"><small>Carburant en % du CA</small><b>${pct(s.ca>0?carJ/s.ca:null)}</b></div>
+  </div>
+  <p class="hint" style="margin-top:10px">Conso utilisée : <b>${nf(D.conso,1)} L/100</b> (${D.consoReelle?'réelle':'estimée'}) · prix HT utilisé : <b>${nf(D.prixHT,3)} €/L</b> (${D.prixReel?'réel':'estimé'}) · frais fixes : ${eur(D.fixes,0)}/mois.</p></section>
+  <section class="card"><h2>Mes paramètres</h2>${inputs}</section>
+  <section class="card"><h2>Sauvegarde</h2>
+    <p class="hint">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps.</p>
+    <div class="btns">
+      <button class="btn sec" data-act="expJson">Sauvegarder (fichier JSON)</button>
+      <button class="btn sec" data-act="impJson">Restaurer une sauvegarde</button>
+      <button class="btn sec" data-act="expDays">Exporter les journées (CSV)</button>
+      <button class="btn sec" data-act="expFuel">Exporter les pleins (CSV)</button>
+      <button class="btn del" data-act="reset">Tout effacer</button>
+    </div><input type="file" id="file" accept="application/json,.json" hidden></section>
+  <section class="card"><h2>Installer l’application</h2>
+    <p class="hint"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l’application ».<br><b>iPhone (Safari)</b> : bouton Partager puis « Sur l’écran d’accueil ».</p></section>`;
+}
+
+/* ---------- Export ---------- */
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text],{type}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+const csvCell = v => { v = v==null ? '' : String(v); return /[;"\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+const csv = rows => '﻿' + rows.map(r=>r.map(csvCell).join(';')).join('\n');
+const dec = n => n==null ? '' : String(n).replace('.',',');
+
+/* ---------- Actions ---------- */
+const ACT = {
+  saveDay, saveFuel,
+  editDay(el){ jourDate = el.dataset.date; render(); window.scrollTo(0,0); },
+  delDay(){ if (confirm('Supprimer cette journée ?')){ S.days = S.days.filter(d=>d.date!==jourDate); save(); render(); toast('Supprimée'); } },
+  editFuel(el){ editFuel = el.dataset.id; render(); window.scrollTo(0,0); },
+  cancelFuel(){ editFuel = null; render(); },
+  delFuel(){ if (confirm('Supprimer ce plein ?')){ S.fuels = S.fuels.filter(f=>f.id!==editFuel); editFuel = null; save(); render(); toast('Supprimé'); } },
+  mode(el){ recapMode = el.dataset.m; render(); },
+  prev(){ recapCur = recapMode==='mois' ? addMonths(recapCur,-1) : addDays(recapCur,-7); render(); },
+  next(){ recapCur = recapMode==='mois' ? addMonths(recapCur,1) : addDays(recapCur,7); render(); },
+  goPeriod(el){ recapCur = el.dataset.from; render(); window.scrollTo(0,0); },
+  expJson(){ download('suivi-pl-sauvegarde-'+today()+'.json', JSON.stringify(S,null,1), 'application/json'); },
+  impJson(){ $('#file').click(); },
+  expDays(){
+    const r = [['Date','Km début','Km fin','Km du jour','Livraisons','Ramasses','Colis','CA HT','Note']];
+    [...S.days].sort((a,b)=>a.date<b.date?-1:1).forEach(d=>r.push([d.date,d.kmDebut,d.kmFin,dayKm(d),d.livraisons,d.ramasses,d.colis,dec(d.ca),d.note]));
+    download('journees.csv', csv(r), 'text/csv');
+  },
+  expFuel(){
+    const t = S.settings.tva/100;
+    const r = [['Date','Km compteur','Litres','Total TTC','Total HT','TVA','Plein complet','Station']];
+    [...S.fuels].sort((a,b)=>a.date<b.date?-1:1).forEach(f=>r.push([f.date,f.km,dec(f.litres),dec(f.ttc),dec(+(f.ttc/(1+t)).toFixed(2)),dec(+(f.ttc-f.ttc/(1+t)).toFixed(2)),f.full?'oui':'non',f.station]));
+    download('pleins.csv', csv(r), 'text/csv');
+  },
+  reset(){ if (confirm('Effacer TOUTES tes données ? Fais d’abord une sauvegarde.') && confirm('Vraiment tout effacer ?')){ S = {settings:{...DEF}, days:[], fuels:[]}; save(); render(); toast('Données effacées'); } }
+};
+
+/* ---------- Rendu ---------- */
+const VIEWS = {jour:viewJour, carb:viewCarb, recap:viewRecap, regl:viewRegl};
+const TITLES = {jour:'Ma journée', carb:'Carburant', recap:'Récap', regl:'Réglages'};
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===tab));
+  $('#hd').textContent = TITLES[tab];
+  $('#main').innerHTML = VIEWS[tab]();
+  if (tab==='jour') dayLive();
+  if (tab==='carb') fuelLive();
+}
+document.addEventListener('click', e=>{
+  const nb = e.target.closest('nav button');
+  if (nb){ tab = nb.dataset.t; if (tab!=='carb') editFuel = null; render(); window.scrollTo(0,0); return; }
+  const el = e.target.closest('[data-act]');
+  if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el);
+});
+document.addEventListener('input', e=>{
+  if (tab==='jour' && /^d_(kd|kf|ca)$/.test(e.target.id)) dayLive();
+  if (tab==='carb' && /^f_(l|t)$/.test(e.target.id)) fuelLive();
+});
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if (t.id==='d_date'){ jourDate = t.value || today(); render(); }
+  else if (t.dataset && t.dataset.k){
+    const x = num(t.value);
+    S.settings[t.dataset.k] = (x==null || x<0) ? DEF[t.dataset.k] : x;
+    if (t.dataset.k==='joursSem' && !(S.settings.joursSem>0)) S.settings.joursSem = DEF.joursSem;
+    save(); render();
+  }
+  else if (t.id==='file' && t.files[0]){
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const d = JSON.parse(rd.result);
+        if (!d || !Array.isArray(d.days) || !Array.isArray(d.fuels)) throw 0;
+        if (!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
+        S = {settings:{...DEF, ...d.settings}, days:d.days, fuels:d.fuels}; save(); render(); toast('Sauvegarde restaurée ✓');
+      }catch(err){ toast('Fichier non reconnu'); }
+    };
+    rd.readAsText(t.files[0]); t.value = '';
+  }
+});
+render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
