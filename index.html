@@ -326,14 +326,15 @@ function viewRegl(){
   <p class="hint" style="margin-top:10px">Conso utilisée : <b>${nf(D.conso,1)} L/100</b> (${D.consoReelle?'réelle':'estimée'}) · prix HT utilisé : <b>${nf(D.prixHT,3)} €/L</b> (${D.prixReel?'réel':'estimé'}) · frais fixes : ${eur(D.fixes,0)}/mois.</p></section>
   <section class="card"><h2>Mes paramètres</h2>${inputs}</section>
   <section class="card"><h2>Sauvegarde</h2>
-    <p class="hint">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps : le bouton ouvre le menu de partage, choisis « Drive » pour l’enregistrer dans ton Google Drive.</p>
+    <p class="hint">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps : le bouton « Envoyer » ouvre le menu de partage, choisis Drive. Si rien ne s’ouvre, le fichier est téléchargé sur le téléphone.</p>
     <div class="btns">
-      <button class="btn sec" data-act="expJson">Sauvegarder (Drive, mail…)</button>
+      <button class="btn sec" data-act="expJson">Envoyer la sauvegarde (Drive, mail…)</button>
+      <button class="btn sec" data-act="dlJson">Télécharger la sauvegarde sur le téléphone</button>
       <button class="btn sec" data-act="impJson">Restaurer une sauvegarde</button>
       <button class="btn sec" data-act="expDays">Exporter les journées (CSV)</button>
       <button class="btn sec" data-act="expFuel">Exporter les pleins (CSV)</button>
       <button class="btn del" data-act="reset">Tout effacer</button>
-    </div><input type="file" id="file" accept="application/json,.json" hidden></section>
+    </div><input type="file" id="file" hidden></section>
   <section class="card"><h2>Installer l’application</h2>
     <p class="hint"><b>Android (Chrome)</b> : menu ⋮ puis « Installer l’application ».<br><b>iPhone (Safari)</b> : bouton Partager puis « Sur l’écran d’accueil ».</p></section>`;
 }
@@ -364,13 +365,20 @@ const ACT = {
   async expJson(){
     const name = 'suivi-pl-sauvegarde-'+today()+'.json', text = JSON.stringify(S,null,1);
     try{
-      const f = new File([text], name, {type:'application/json'});
-      if (navigator.canShare && navigator.canShare({files:[f]})){
-        await navigator.share({files:[f], title:'Sauvegarde Suivi PL'});
-        return;
+      // Certains navigateurs refusent de partager un .json : on essaie aussi en .txt (même contenu).
+      const cands = [new File([text], name, {type:'application/json'}), new File([text], name.replace('.json','.txt'), {type:'text/plain'})];
+      for (const f of cands){
+        if (navigator.canShare && navigator.canShare({files:[f]})){
+          await navigator.share({files:[f], title:'Sauvegarde Suivi PL'});
+          return;
+        }
       }
     }catch(e){ if (e && e.name==='AbortError') return; }
-    download(name, text, 'application/json');
+    ACT.dlJson();
+  },
+  dlJson(){
+    download('suivi-pl-sauvegarde-'+today()+'.json', JSON.stringify(S,null,1), 'application/json');
+    toast('Fichier enregistré dans Téléchargements');
   },
   impJson(){ $('#file').click(); },
   expDays(){
